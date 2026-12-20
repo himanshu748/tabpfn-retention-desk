@@ -1,0 +1,5 @@
+$ python run.py 
+{"action": "numeric_interactions_balanced", "expected_calls": 397.2, "expected_reached_churners": 212.6}
+
+$ python run.py --limit 300
+{"action": "baseline", "expected_calls": 201.1, "expected_reached_churners": 139.0}

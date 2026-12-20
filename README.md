@@ -1,2 +1,57 @@
-# tabpfn-retention-desk
-Plan retention calls under uncertain churn rates and limited capacity.
+# Retention desk
+
+**Which experiment fits the call centre?** At 26% churn and 400 calls per thousand, the interaction model fits with 397.2 expected calls. At 300 slots the unbalanced baseline wins. At 500 the probability-balanced model wins.
+
+**[▶ Watch and try the interactive replay](https://himanshu748.github.io/tabpfn-workshop/serve/)** · [Download MP4](https://raw.githubusercontent.com/himanshu748/tabpfn-workshop/main/serve/walkthrough.mp4) · [Actual terminal output](transcript.txt) · [Code](run.py)
+
+## [Which call plan survives a prevalence shift?](study.md)
+
+With 400 calls, the interaction trial fits at 26% churn. Allowing churn to vary from 21% to 31% leaves only the baseline within capacity.
+
+[Reproduce the comparison](https://github.com/himanshu748/tabpfn-workshop/blob/main/STUDIES.md)
+
+![Results](https://raw.githubusercontent.com/himanshu748/tabpfn-workshop/main/serve/result.png)
+
+## How it works
+
+A JSON decision endpoint for shell pipelines. Infer the unique minority-class support consistent with 600 validation labels and full-precision metrics. Reject ambiguous supports. Choose maximum recall under a forecast call budget, or abstain. Use --rate to test prevalence shifts and --input for new 600-row sessions. Stable class-conditional rates are an assumption. Calls are expectations.
+
+## Run locally
+
+From this directory with Python 3.12, run the following commands.
+
+
+```bash
+python run.py
+python run.py --rate .26 --spread .05 --limit 400
+python run.py --limit 300
+```
+
+## Evidence and reproduction
+
+This project uses **existing model runs** from [autofit-arena](https://github.com/himanshu748/autofit-arena). The new contribution is the analysis or decision logic above. No fresh inference is implied. The linked repository contains the model pipeline and data preparation steps. Fresh hosted runs consume allowance. The default demo uses only the Python standard library.
+
+This integration consumes [Autofit Arena's Python port](https://github.com/himanshu748/autofit-arena/blob/main/scripts/run_arena.py) of the iterative Autofit workflow, not the official Claude Code CLI. Its open-model planner proposed TabPFN-4 experiments using an OpenAI-compatible endpoint. [Session report](https://github.com/himanshu748/autofit-arena/blob/main/results/report.md) and [local session](session.json) include the benchmark evidence. The local copy omits service identifiers and usage metadata. The rejected trial is retained.
+
+IBM Telco churn used 1,800 training and 600 validation rows. The same validation set selected the winner and informed this analysis. The results are optimistic until retested. Follow the upstream setup to run a new session and pass its results/experiments.jsonl via --input. This tool needs no LLM for replay.
+
+[Apache 2.0](LICENSE) covers the project code. Upstream data and models keep their own terms.
+
+## Verify against the source experiment
+
+[Included session report](session-report.md) · [Trial records](session.json). The interface is the Arena Python port. The command below reads its raw run log directly.
+
+From this project directory, check out the exact upstream revision and use its outputs directly. For new model calls, follow the [upstream instructions](https://github.com/himanshu748/autofit-arena/tree/85aefb733e0d67893486a79c0db3cb402e8c2ae1).
+
+```bash
+SRC=$(mktemp -d)
+git clone https://github.com/himanshu748/autofit-arena.git "$SRC"
+git -C "$SRC" checkout --detach 85aefb733e0d67893486a79c0db3cb402e8c2ae1
+python run.py --input "$SRC/results/experiments.jsonl"
+```
+
+## Offline check
+
+Run `python check.py` from the repository root with Python 3.12. This checks the decision logic with bundled inputs without making model calls.
+
+The [interactive demo](https://himanshu748.github.io/tabpfn-workshop/serve/) is hosted in the shared gallery. This repository contains the standalone project extracted from [the original folder](https://github.com/himanshu748/tabpfn-workshop/tree/main/serve).
