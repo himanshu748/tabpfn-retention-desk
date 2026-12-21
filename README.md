@@ -1,5 +1,9 @@
 # Retention desk
 
+## How many churners fit a hard call limit?
+
+At a hard limit of **200 calls**, the local model ranked 122 of 265 observed churners into the queue. Uniform sampling would reach 53 in expectation. At 400 calls it reached 198. These are historical outcomes, not inferred saves. The original Arena policy uses expected demand and abstains at 200. The local ranking is a separate challenger and always enforces the limit. [Inspect the CPU run](retest.txt) · [Reproduce](#local-retest)
+
 **Which experiment fits the call centre?** At 26% churn and 400 calls per thousand, the interaction model fits with 397.2 expected calls. At 300 slots the unbalanced baseline wins. At 500 the probability-balanced model wins.
 
 **[▶ Watch and try the interactive replay](https://himanshu748.github.io/tabpfn-workshop/serve/)** · [Download MP4](https://raw.githubusercontent.com/himanshu748/tabpfn-workshop/main/serve/walkthrough.mp4) · [Actual terminal output](transcript.txt) · [Code](run.py)
@@ -55,3 +59,20 @@ python run.py --input "$SRC/results/experiments.jsonl"
 Run `python check.py` from the repository root with Python 3.12. This checks the decision logic with bundled inputs without making model calls.
 
 The [interactive demo](https://himanshu748.github.io/tabpfn-workshop/serve/) is hosted in the shared gallery. This repository contains the standalone project extracted from [the original folder](https://github.com/himanshu748/tabpfn-workshop/tree/main/serve).
+
+## Local retest
+
+The original hosted run used 1,800 training rows and 600 validation rows. This local TabPFN v1 experiment excludes both sets using the original stratified seed-0 split. It draws 600 context rows and 1,000 test rows from the remainder. These public records have also been used in related experiments. This is a transfer check on one split, not a repeat of the hosted v4 session. Customer IDs are excluded. All preprocessing is fitted on context rows.
+
+In an isolated Python 3.12 environment run
+
+```bash
+python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install numpy==2.3.5 scikit-learn==1.6.1 pandas requests 
+python -m pip install --no-deps tabpfn==0.1.11
+python checkpoint.py
+python scripts/fetch_demo_data.py
+OMP_NUM_THREADS=3 python retest.py data/telco_churn.csv
+```
+
+The checkpoint helper checks the official v1 weights by SHA-256. The code license does not change the model or dataset terms.

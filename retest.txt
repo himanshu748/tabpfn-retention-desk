@@ -1,0 +1,7 @@
+CPU TabPFN v1 | 600 context | 1000 test | seed 551
+Arena 200 {'action': 'abstain'}
+Local top-k 200 hits 122 missed 143 precision 0.61 random expectation 53.0
+Arena 300 {'action': 'baseline', 'expected_calls': 201.1, 'peak_expected_calls': 201.1, 'expected_reached_churners': 139.0}
+Local top-k 300 hits 166 missed 99 precision 0.5533333333333333 random expectation 79.5
+Arena 400 {'action': 'numeric_interactions_balanced', 'expected_calls': 397.2, 'peak_expected_calls': 397.2, 'expected_reached_churners': 212.6}
+Local top-k 400 hits 198 missed 67 precision 0.495 random expectation 106.0
